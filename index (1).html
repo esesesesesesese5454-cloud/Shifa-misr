@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صيدلتي | كل صيدليات وأطباء مصر في مكان واحد</title>
+<meta name="description" content="منصة صيدلتي - ابحث عن الصيدليات والأطباء والأدوية في كل محافظات مصر، مع منبه ذكي لمواعيد الدواء وخريطة تفاعلية">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== الهيدر ===== -->
+<header class="header">
+  <div class="container header-inner">
+    <a class="logo" href="#" data-nav="home">
+      <span class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+      </span>
+      <span class="logo-text">صيدلتي<small>Saydalti</small></span>
+    </a>
+    <nav class="nav" id="mainNav">
+      <a href="#" data-nav="home" class="active">الرئيسية</a>
+      <a href="#" data-nav="pharmacies">الصيدليات</a>
+      <a href="#" data-nav="doctors">الأطباء</a>
+      <a href="#" data-nav="reminders">منبه الدواء</a>
+      <a href="#" data-nav="map">الخريطة</a>
+    </nav>
+    <div class="header-actions">
+      <a class="hotline" href="tel:19011">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        نجدة الصيدليات 19011
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ===== الرئيسية ===== -->
+<section id="view-home" class="view active">
+  <div class="hero">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <span class="hero-badge">منصة صحية مصرية متكاملة</span>
+        <h1>كل صيدليات وأطباء مصر<br>في مكان واحد</h1>
+        <p>ابحث عن أي دواء واعرف الصيدليات المتوفر فيها، تصفح دليل الأطباء بكل التخصصات، وفعّل منبه ذكي يذكرك بمواعيد الدواء في الوقت المحدد.</p>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="globalSearch" placeholder="ابحث عن دواء، صيدلية، أو طبيب..." autocomplete="off">
+          <button class="btn btn-primary" id="globalSearchBtn">بحث</button>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="quick-chips">
+          <span>بحث سريع:</span>
+          <button class="chip" onclick="openMedicine(1)">بنادول</button>
+          <button class="chip" onclick="openMedicine(3)">أموكسيل</button>
+          <button class="chip" onclick="openMedicine(28)">فيتامين د</button>
+          <button class="chip" onclick="openMedicine(37)">إنسولين</button>
+          <button class="chip" onclick="openMedicine(39)">دواء ضغط</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b data-count="31">0</b><span>صيدلية</span></div>
+        <div class="stat"><b data-count="27">0</b><span>محافظة</span></div>
+        <div class="stat"><b data-count="18">0</b><span>طبيب</span></div>
+        <div class="stat"><b data-count="42">0</b><span>دواء</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="section">
+      <div class="section-head"><h2>أقسام المنصة</h2><p>كل ما تحتاجه لصحتك في مكان واحد</p></div>
+      <div class="features">
+        <div class="feature-card" onclick="showView('pharmacies')">
+          <div class="feature-icon">🏥</div>
+          <h3>الصيدليات</h3>
+          <p>تصفح كل الصيدليات في مصر وشاهد الأدوية المتوفرة في كل صيدلية وأسعارها وحالة المخزون.</p>
+        </div>
+        <div class="feature-card" onclick="showView('doctors')">
+          <div class="feature-icon">👨‍⚕️</div>
+          <h3>دليل الأطباء</h3>
+          <p>أطباء بكل التخصصات في كل المحافظات مع التقييمات وسنوات الخبرة ورسوم الكشف.</p>
+        </div>
+        <div class="feature-card" onclick="showView('reminders')">
+          <div class="feature-icon">⏰</div>
+          <h3>منبه الدواء</h3>
+          <p>اختر الدواء والوقت والأيام، وهنذكرك بإشعار وصوت منبه في معاد الدواء بالضبط.</p>
+        </div>
+        <div class="feature-card" onclick="showView('map')">
+          <div class="feature-icon">🗺️</div>
+          <h3>خريطة تفاعلية</h3>
+          <p>كل الصيدليات على خريطة مصر، اضغط على أي علامة لعرض التفاصيل والتواصل.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>أعلى الصيدليات تقييماً</h2>
+        <button class="btn btn-outline" onclick="showView('pharmacies')">عرض الكل ←</button>
+      </div>
+      <div class="grid" id="topPharmacies"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>أطباء مميزون</h2>
+        <button class="btn btn-outline" onclick="showView('doctors')">عرض الكل ←</button>
+      </div>
+      <div class="grid" id="topDoctors"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>كيف يعمل منبه الدواء؟</h2><p>ثلاث خطوات بسيطة ومش هتفوت جرعة تاني</p></div>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><h3>اختر الدواء والوقت</h3><p>اكتب اسم الدواء والجرعة وحدد الساعة اللي هتاخده فيها.</p></div>
+        <div class="step"><span class="step-num">2</span><h3>حدد الأيام</h3><p>كل يوم أو أيام معينة في الأسبوع زي السبت والاثنين والأربعاء.</p></div>
+        <div class="step"><span class="step-num">3</span><h3>استلم التنبيه</h3><p>إشعار على جهازك وصوت منبه في معاد الدواء بالضبط، مع إمكانية التأجيل.</p></div>
+      </div>
+    </div>
+
+    <div class="cta-banner">
+      <div>
+        <h2>جاهز تبدأ؟</h2>
+        <p>فعّل منبه الدواء دلوقتي وخلي صحتك دايماً في الأول</p>
+      </div>
+      <button class="btn btn-white" onclick="showView('reminders')">فعّل منبه الدواء ⏰</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== الصيدليات ===== -->
+<section id="view-pharmacies" class="view">
+  <div class="container">
+    <div class="page-head">
+      <h2>🏥 الصيدليات</h2>
+      <p>ابحث وفلتر الصيدليات حسب المحافظة أو حالة الفتح</p>
+    </div>
+    <div class="filters">
+      <input type="text" id="phSearch" placeholder="🔍 ابحث باسم الصيدلية أو المنطقة...">
+      <select id="phGov"><option value="">كل المحافظات</option></select>
+      <select id="phSort">
+        <option value="rating">الأعلى تقييماً</option>
+        <option value="name">الاسم أ-ي</option>
+        <option value="gov">المحافظة</option>
+      </select>
+      <label class="check-label"><input type="checkbox" id="phOpenOnly"> المفتوح الآن فقط</label>
+    </div>
+    <div class="grid" id="pharmaciesGrid"></div>
+    <div class="empty" id="phEmpty" hidden>لا توجد صيدليات مطابقة لبحثك 😕</div>
+  </div>
+</section>
+
+<!-- ===== تفاصيل صيدلية ===== -->
+<section id="view-pharmacy-detail" class="view">
+  <div class="container" id="pharmacyDetail"></div>
+</section>
+
+<!-- ===== نتائج الدواء ===== -->
+<section id="view-medicine-results" class="view">
+  <div class="container" id="medicineResults"></div>
+</section>
+
+<!-- ===== الأطباء ===== -->
+<section id="view-doctors" class="view">
+  <div class="container">
+    <div class="page-head">
+      <h2>👨‍⚕️ دليل الأطباء</h2>
+      <p>أطباء موثوقون بكل التخصصات في جميع المحافظات</p>
+    </div>
+    <div class="filters">
+      <input type="text" id="docSearch" placeholder="🔍 ابحث باسم الطبيب...">
+      <select id="docGov"><option value="">كل المحافظات</option></select>
+    </div>
+    <div class="chips-row" id="specChips"></div>
+    <div class="grid" id="doctorsGrid"></div>
+    <div class="empty" id="docEmpty" hidden>لا يوجد أطباء مطابقين لبحثك 😕</div>
+  </div>
+</section>
+
+<!-- ===== المنبهات ===== -->
+<section id="view-reminders" class="view">
+  <div class="container">
+    <div class="page-head">
+      <h2>⏰ منبه الدواء</h2>
+      <p>أضف دوائك وحدد الوقت والأيام، وهنذكرك في المعاد بالضبط</p>
+    </div>
+    <div class="reminders-layout">
+      <div class="card form-card">
+        <h3>➕ إضافة منبه جديد</h3>
+        <form id="reminderForm">
+          <label>اسم الدواء
+            <input type="text" name="medicine" required placeholder="مثال: بنادول إكسترا">
+          </label>
+          <label>الجرعة
+            <input type="text" name="dose" placeholder="مثال: قرص واحد بعد الأكل">
+          </label>
+          <label>وقت أخذ الدواء
+            <input type="time" name="time" required>
+          </label>
+          <div class="days-field">
+            <span>الأيام</span>
+            <div class="days-row" id="daysRow">
+              <label><input type="checkbox" name="days" value="6"> السبت</label>
+              <label><input type="checkbox" name="days" value="0"> الأحد</label>
+              <label><input type="checkbox" name="days" value="1"> الاثنين</label>
+              <label><input type="checkbox" name="days" value="2"> الثلاثاء</label>
+              <label><input type="checkbox" name="days" value="3"> الأربعاء</label>
+              <label><input type="checkbox" name="days" value="4"> الخميس</label>
+              <label><input type="checkbox" name="days" value="5"> الجمعة</label>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="allDaysBtn">تحديد كل الأيام</button>
+          </div>
+          <label>ملاحظات (اختياري)
+            <input type="text" name="note" placeholder="مثال: مع كوب ماء">
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">💾 حفظ المنبه</button>
+        </form>
+        <div class="notif-box">
+          <button class="btn btn-outline btn-block" id="notifBtn">🔔 تفعيل إشعارات المتصفح</button>
+          <button class="btn btn-outline btn-block" id="testAlarmBtn">🔊 اختبار صوت المنبه</button>
+          <small>لتصلك الإشعارات حتى لو المتصفح مغلق، اترك الصفحة مفتوحة أو ثبّتها على جهازك.</small>
+        </div>
+      </div>
+      <div class="reminders-side">
+        <div class="card">
+          <h3>📅 جرعات اليوم</h3>
+          <div id="todayDoses"></div>
+        </div>
+        <div class="card">
+          <h3>💊 كل المنبهات</h3>
+          <div id="remindersList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== الخريطة ===== -->
+<section id="view-map" class="view">
+  <div class="container">
+    <div class="page-head">
+      <h2>🗺️ خريطة الصيدليات</h2>
+      <p>كل صيدليات مصر على خريطة واحدة - اضغط على أي علامة للتفاصيل</p>
+    </div>
+    <div class="map-layout">
+      <aside class="map-sidebar card">
+        <input type="text" id="mapSearch" placeholder="🔍 ابحث في الخريطة...">
+        <div id="mapList"></div>
+      </aside>
+      <div id="map" dir="ltr"></div>
+    </div>
+  </div>
+</section>
+<!-- ===== الإدارة ===== -->
+<section id="view-admin" class="view">
+  <div class="container">
+    <div class="page-head">
+      <h2>🗄️ إدارة قاعدة البيانات</h2>
+      <p>أضف صيدليات وأطباء وأدوية جديدة — تُحفظ مباشرة في قاعدة بيانات SQLite وتظهر فوراً في الموقع</p>
+    </div>
+    <div class="db-stats" id="dbStats"></div>
+    <div class="admin-grid">
+      <form class="card" id="addPharmacyForm">
+        <h3>🏥 إضافة صيدلية</h3>
+        <label>اسم الصيدلية<input type="text" name="name" required placeholder="مثال: صيدلية النور"></label>
+        <label>المحافظة<select name="gov" id="adminPhGov" required></select></label>
+        <label>المنطقة<input type="text" name="area" placeholder="مثال: مدينة نصر"></label>
+        <label>العنوان<input type="text" name="address" required placeholder="مثال: شارع عباس العقاد"></label>
+        <label>رقم الهاتف<input type="text" name="phone" required placeholder="مثال: 01001234567"></label>
+        <label>مواعيد العمل
+          <select name="hours">
+            <option value="24">24 ساعة</option>
+            <option value="9-24">9 صباحاً - منتصف الليل</option>
+            <option value="9-23">9 صباحاً - 11 مساءً</option>
+            <option value="9-22">9 صباحاً - 10 مساءً</option>
+          </select>
+        </label>
+        <label>التقييم (1-5)<input type="number" name="rating" step="0.1" min="1" max="5" value="4.5"></label>
+        <label>خط العرض (lat)<input type="number" name="lat" step="0.0001" value="30.0444"></label>
+        <label>خط الطول (lng)<input type="number" name="lng" step="0.0001" value="31.2357"></label>
+        <button class="btn btn-primary btn-block" type="submit">➕ إضافة الصيدلية</button>
+      </form>
+
+      <form class="card" id="addDoctorForm">
+        <h3>👨‍⚕️ إضافة طبيب</h3>
+        <label>اسم الطبيب<input type="text" name="name" required placeholder="مثال: د. أحمد علي"></label>
+        <label>التخصص<select name="spec" id="adminDocSpec" required></select></label>
+        <label>المحافظة<select name="gov" id="adminDocGov" required></select></label>
+        <label>المنطقة<input type="text" name="area" placeholder="مثال: الدقي"></label>
+        <label>عنوان العيادة<input type="text" name="address" required></label>
+        <label>رقم الهاتف<input type="text" name="phone" required></label>
+        <label>التقييم (1-5)<input type="number" name="rating" step="0.1" min="1" max="5" value="4.5"></label>
+        <label>سنوات الخبرة<input type="number" name="exp" min="1" value="10"></label>
+        <label>سعر الكشف (جنيه)<input type="number" name="fee" min="0" value="250"></label>
+        <label>أيام العمل<input type="text" name="days" placeholder="مثال: السبت - الخميس"></label>
+        <label>المواعيد<input type="text" name="time" placeholder="مثال: 5م - 10م"></label>
+        <button class="btn btn-primary btn-block" type="submit">➕ إضافة الطبيب</button>
+      </form>
+
+      <form class="card" id="addMedicineForm">
+        <h3>💊 إضافة دواء</h3>
+        <label>اسم الدواء<input type="text" name="name" required placeholder="مثال: بنادول 500 مجم"></label>
+        <label>التصنيف<input type="text" name="cat" placeholder="مثال: مسكن"></label>
+        <label>الشكل
+          <select name="form">
+            <option>أقراص</option><option>كبسولات</option><option>شراب</option><option>حقن</option><option>مرهم</option><option>قطرة</option><option>بخاخ</option><option>محلول</option>
+          </select>
+        </label>
+        <label>السعر (جنيه)<input type="number" name="price" min="1" value="30"></label>
+        <label>وصف قصير<input type="text" name="descr" placeholder="مثال: مسكن للألم"></label>
+        <button class="btn btn-primary btn-block" type="submit">➕ إضافة الدواء</button>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===== الفوتر ===== -->
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="logo"><span class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span><span class="logo-text">صيدلتي<small>Saydalti</small></span></div>
+      <p>منصة صحية مصرية تجمع الصيدليات والأطباء والأدوية في مكان واحد، مع منبه ذكي لمواعيد الدواء.</p>
+    </div>
+    <div>
+      <h4>روابط سريعة</h4>
+      <a href="#" data-nav="pharmacies">الصيدليات</a>
+      <a href="#" data-nav="doctors">الأطباء</a>
+      <a href="#" data-nav="reminders">منبه الدواء</a>
+      <a href="#" data-nav="map">الخريطة</a>
+    </div>
+    <div>
+      <h4>أرقام مهمة</h4>
+      <a href="tel:19011">🚑 نجدة الصيدليات: 19011</a>
+      <a href="tel:122">🚨 الإسعاف: 122</a>
+      <a href="tel:105">☎️ الخط الساخن لوزارة الصحة: 105</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 صيدلتي - جميع الحقوق محفوظة | البيانات المعروضة لأغراض العرض التجريبي</div>
+</footer>
+
+<!-- ===== نافذة المنبه ===== -->
+<div class="alarm-overlay" id="alarmOverlay">
+  <div class="alarm-box">
+    <div class="alarm-icon">💊</div>
+    <h2>وقت أخذ الدواء!</h2>
+    <p id="alarmText"></p>
+    <div class="alarm-actions">
+      <button class="btn btn-primary" id="alarmTaken">✅ تم أخذ الدواء</button>
+      <button class="btn btn-outline" id="alarmSnooze">⏰ تأجيل 5 دقائق</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a64184191aab0395',t:'MTc5NjI4OTg0Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a64184191aab0395',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
